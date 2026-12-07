@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><rect width="512" height="512" rx="112" fill="#16181d"/><g transform="translate(256 256) scale(1.1) translate(-256 -256)">
+<path d="M138 156H214Q226 156 234 165L250 184H374Q396 184 396 206V334Q396 356 374 356H138Q116 356 116 334V178Q116 156 138 156Z" fill="#8b909a"/>
+<path d="M116 234Q116 212 138 212H374Q396 212 396 234V334Q396 356 374 356H138Q116 356 116 334Z" fill="#f4f5f7"/>
+<rect x="156" y="294" width="96" height="10" rx="5" fill="#b9bdc6"/>
+</g></svg>
