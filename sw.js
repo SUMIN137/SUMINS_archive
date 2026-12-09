@@ -1,5 +1,5 @@
 // 앱 화면(껍데기)만 캐시합니다. 카드 데이터는 Firestore가 기기에 따로 저장합니다.
-const CACHE = 'archive-shell-v7';
+const CACHE = 'archive-shell-v9';
 const SHELL = ['./', 'index.html', 'app.js', 'firebase-config.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

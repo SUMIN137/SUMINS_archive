@@ -8,10 +8,10 @@
 <meta name="apple-mobile-web-app-title" content="Archive">
 <meta name="application-name" content="Archive">
 <script>(function(){var t=null;try{t=localStorage.getItem('archive-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='dark'?'#111316':'#f1f2f4'})()</script>
-<link rel="manifest" href="manifest.webmanifest?v=3">
-<link rel="icon" type="image/svg+xml" href="icon.svg?v=3">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=3">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
+<link rel="manifest" href="manifest.webmanifest?v=4">
+<link rel="icon" type="image/svg+xml" href="icon.svg?v=4">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=4">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -49,6 +49,7 @@
 [hidden]{display:none!important}
 html,body{margin:0}
 html{background:var(--bg)}
+#pager{overflow-x:clip}
 body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.55;-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:var(--accent)}
@@ -113,7 +114,10 @@ h1,.t,.sh-t,.grp h2,.gate-box h2{font-family:var(--font-title);letter-spacing:-.
 .sh-b .core strong{font-weight:700}
 .sh-b .purpose span{line-height:1.6}
 main{min-height:60vh;touch-action:pan-y pinch-zoom}
-.tab{flex:0 0 auto;border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:6px 12px;font-size:14px;white-space:nowrap;display:inline-flex;gap:6px;align-items:center}
+.tab{flex:0 0 auto;border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:6px 12px;font-size:14px;white-space:nowrap;display:inline-flex;gap:6px;align-items:center;transition:background-color .22s,color .22s,border-color .22s}
+.tabs{scroll-behavior:smooth}
+.card{content-visibility:auto;contain-intrinsic-size:auto 340px}
+@media (prefers-reduced-motion:reduce){.tabs{scroll-behavior:auto}.tab{transition:none}}
 .tab b{font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px}
 .tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .tab[aria-selected="true"] b{color:inherit;opacity:.85}
@@ -234,7 +238,7 @@ dialog.confirm{width:min(380px,calc(100vw - 32px))}
   <nav class="tabs" id="tabs" role="tablist" aria-label="카테고리"></nav>
 </div></header>
 
-<main id="list" aria-live="polite"><p class="empty">불러오는 중…</p></main>
+<div id="pager"><main id="list" aria-live="polite"><p class="empty">불러오는 중…</p></main></div>
 
 <section class="foot">
   <details id="foot">
