@@ -4,17 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Archive</title>
-<meta name="theme-color" content="#2d3748">
+<meta name="theme-color" content="#f1f2f4">
 <meta name="apple-mobile-web-app-title" content="Archive">
 <meta name="application-name" content="Archive">
-<script>(function(){var t=null;try{t=localStorage.getItem('archive-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='dark')m.content='#111316'})()</script>
+<script>(function(){var t=null;try{t=localStorage.getItem('archive-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='dark'?'#111316':'#f1f2f4'})()</script>
 <link rel="manifest" href="manifest.webmanifest?v=3">
 <link rel="icon" type="image/svg+xml" href="icon.svg?v=3">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=3">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <style>
 /* Layout idea: a sticky control bar over a card ledger; one card = one saved item, read-then-strike. */
 :root{
@@ -23,7 +25,8 @@
   --text2:#394150; --thumb:#c3c8d0;
   --u1:#b3261e; --u1-bg:#fde9e6; --u2:#9a5a06; --u2-bg:#fdefd6; --u3:#4f5d75; --u3-bg:#e8ecf2;
   --ok:#1b7a4b; --ok-bg:#def3e7;
-  --font:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  --font:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  --font-title:"IBM Plex Sans KR","Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){
@@ -45,6 +48,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0}
+html{background:var(--bg)}
 body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.55;-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:var(--accent)}
@@ -100,6 +104,15 @@ html{scrollbar-color:var(--thumb) var(--bg)}
 .core li.sub{color:var(--muted)}
 .prev strong,.core strong{font-weight:700;color:var(--ink)}
 .card.done .prev strong{color:inherit}
+body{word-break:keep-all;overflow-wrap:break-word;letter-spacing:-.011em}
+h1,.t,.sh-t,.grp h2,.gate-box h2{font-family:var(--font-title);letter-spacing:-.02em}
+.t{font-weight:600}
+.sh-b .core{gap:10px}
+.sh-b .core li{font-size:16px;line-height:1.78;color:var(--ink)}
+.sh-b .core li.sub{color:var(--text2);font-size:15px}
+.sh-b .core strong{font-weight:700}
+.sh-b .purpose span{line-height:1.6}
+main{min-height:60vh;touch-action:pan-y pinch-zoom}
 .tab{flex:0 0 auto;border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:6px 12px;font-size:14px;white-space:nowrap;display:inline-flex;gap:6px;align-items:center}
 .tab b{font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px}
 .tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
@@ -113,7 +126,7 @@ main{max-width:1180px;margin:0 auto;padding:16px 16px 56px}
 .empty{color:var(--muted);padding:40px 8px;text-align:center}
 </style>
 <style>
-.card{--ch:324px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 12px 10px 8px;display:grid;grid-template-columns:44px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:0 4px;height:var(--ch);min-width:0;cursor:pointer;transition:border-color .15s}
+.card{--ch:340px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 12px 10px 8px;display:grid;grid-template-columns:44px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:0 4px;height:var(--ch);min-width:0;cursor:pointer;transition:border-color .15s}
 .card:hover{border-color:var(--muted)}
 .card[data-u="1"]{border-left:4px solid var(--u1);padding-left:5px}
 .card.hasdl{--lc:4}
@@ -139,12 +152,12 @@ main{max-width:1180px;margin:0 auto;padding:16px 16px 56px}
 .purpose{font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:baseline}
 .purpose em{font-style:normal;font-size:11.5px;font-weight:600;letter-spacing:.02em;background:var(--accent-soft);color:var(--accent);border-radius:5px;padding:0 6px;flex:0 0 auto;white-space:nowrap}
 .purpose span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;overflow-wrap:anywhere;min-width:0}
-.prev{margin:0;font-size:14px;line-height:1.5;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--lc,5);line-clamp:var(--lc,5);overflow:hidden}
+.prev{margin:0;font-size:14.5px;line-height:1.62;letter-spacing:-.012em;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--lc,5);line-clamp:var(--lc,5);overflow:hidden}
 .prev.none{color:var(--muted)}
 .core{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
-.core li{overflow-wrap:anywhere;padding-left:14px;position:relative;font-size:14.5px}
+.core li{overflow-wrap:anywhere;padding-left:14px;position:relative;font-size:15.5px;line-height:1.75;letter-spacing:-.012em}
 .core li::before{content:"";position:absolute;left:2px;top:.7em;width:5px;height:5px;border-radius:50%;background:var(--line);box-shadow:0 0 0 1px var(--muted) inset}
-.core li.sub{margin-left:14px;font-size:13.5px;color:var(--muted)}
+.core li.sub{margin-left:14px;font-size:14.5px;line-height:1.7;color:var(--muted)}
 .core li.mk{padding-left:0}
 .core li.mk::before{display:none}
 .core code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:0 4px;overflow-wrap:anywhere}

@@ -60,10 +60,11 @@ var SRC={'릴스확인':'릴스 직접 확인','DM자료':'DM 원본 자료 확�
 var CIRC=/^[①-⑩➊-➓]/;
 
 /* ---------- light / dark theme ---------- */
+var THEME_BG={light:'#f1f2f4',dark:'#111316'};
 function curTheme(){return document.documentElement.dataset.theme==='dark'?'dark':'light'}
 function applyTheme(t,save){
   document.documentElement.dataset.theme=t;
-  var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='dark'?'#111316':'#2d3748';
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=THEME_BG[t];
   var b=$('themeBtn');if(b){var to=t==='dark'?'라이트':'다크';b.setAttribute('aria-label',to+' 모드로 전환');b.title=to+' 모드로 전환'}
   if(save){try{localStorage.setItem('archive-theme',t)}catch(e){}}
 }
@@ -273,19 +274,54 @@ function render(){
   });
 }
 function renderTabs(){
-  var t=els.tabs;t.textContent='';
+  var t=els.tabs,sl=t.scrollLeft;t.textContent='';
   var left=S.cards.filter(function(c){return !isDone(c)});
   var now=left.filter(function(c){return effU(c)===1}).length;
   function tab(id,label,n,hot){
     var b=h('button','tab'+(hot?' hot':''));b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',S.tab===id&&!S.q?'true':'false');
     b.appendChild(document.createTextNode(label));b.appendChild(h('b',null,String(n)));
-    b.addEventListener('click',function(){S.q='';els.q.value='';S.tab=id;prefSave();render();window.scrollTo(0,0)});
+    b.addEventListener('click',function(){goTab(id,0)});
     t.appendChild(b);
   }
   tab('now','지금 챙길 것',now,now>0);tab('all','전체',left.length,false);
   var cats={};S.cards.forEach(function(c){cats[c.cat]=cats[c.cat]||0;if(!isDone(c))cats[c.cat]++});
   Object.keys(cats).sort(function(a,b){return catRank(a)-catRank(b)}).forEach(function(k){tab(k,k,cats[k],false)});
   tab('done','완료',S.cards.length-left.length,false);
+  t.scrollLeft=sl;
+}
+/* ---------- tab navigation: click / swipe ---------- */
+function tabIds(){
+  var cats={};S.cards.forEach(function(c){cats[c.cat]=1});
+  return ['now','all'].concat(Object.keys(cats).sort(function(a,b){return catRank(a)-catRank(b)}),['done']);
+}
+function revealTab(smooth){
+  var sel=els.tabs.querySelector('[aria-selected="true"]');if(!sel)return;
+  try{sel.scrollIntoView({inline:'center',block:'nearest',behavior:smooth?'smooth':'auto'})}catch(e){sel.scrollIntoView()}
+}
+function goTab(id,dir){
+  S.q='';els.q.value='';S.tab=id;prefSave();render();window.scrollTo(0,0);revealTab(true);
+  var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(dir&&!rm&&els.list.animate)els.list.animate([{transform:'translateX('+(dir*28)+'px)',opacity:.35},{transform:'none',opacity:1}],{duration:200,easing:'ease-out'});
+}
+function initSwipe(){
+  var st=null,m=els.list;
+  m.addEventListener('touchstart',function(e){
+    if(e.touches.length!==1||els.dlg.open||els.cf.open){st=null;return}
+    var t=e.touches[0];
+    if(t.clientX<24||t.clientX>window.innerWidth-24){st=null;return} /* screen edges belong to the system back gesture */
+    st={x:t.clientX,y:t.clientY,t:Date.now()};
+  },{passive:true});
+  m.addEventListener('touchcancel',function(){st=null},{passive:true});
+  m.addEventListener('touchend',function(e){
+    if(!st)return;var s0=st;st=null;
+    var t=e.changedTouches[0],dx=t.clientX-s0.x,dy=t.clientY-s0.y;
+    if(S.q.trim()||els.dlg.open||els.cf.open)return;
+    if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.8||Date.now()-s0.t>800)return; /* clearly horizontal, deliberate, not a scroll */
+    try{if(String(window.getSelection()).length)return}catch(x){}
+    var ids=tabIds(),i=ids.indexOf(S.tab);if(i<0)return;
+    var n=i+(dx<0?1:-1);if(n<0||n>=ids.length)return;
+    goTab(ids[n],dx<0?1:-1);
+  },{passive:true});
 }
 function renderProgress(){
   var n=S.cards.length,d=S.cards.filter(isDone).length;
@@ -333,7 +369,9 @@ function subscribe(){
     if(Object.keys(S.sigs).length!==Object.keys(sigs).length)changed=true;
     S.cards=cards;S.done=done;S.urg=urg;S.sigs=sigs;S.loaded=true;
     pickTab();
+    var first=!S.loadedOnce;S.loadedOnce=true;
     if(changed)render();else refreshInPlace();
+    if(first)revealTab(false);
     syncDetail();
     var md=snap.metadata;
     setSync(!navigator.onLine?'offline':(md.hasPendingWrites?'pending':(md.fromCache&&cards.length===0?'connecting':'ok')));
@@ -406,6 +444,7 @@ function showGate(msg,err){
 function boot(){
   els={list:$('list'),tabs:$('tabs'),q:$('q'),hide:$('hideDone'),sync:$('sync'),progTxt:$('progTxt'),progPct:$('progPct'),progBar:$('progBar'),toast:$('toast'),foot:$('foot'),dlg:$('dlg'),cf:$('cf')};
   initTheme();
+  initSwipe();
   var p=prefGet();S.hide=!!p.hide;S.tab=p.tab||'';els.hide.checked=S.hide;
   els.q.addEventListener('input',function(){S.q=els.q.value;render()});
   els.hide.addEventListener('change',function(){S.hide=els.hide.checked;prefSave();refreshInPlace()});
@@ -465,7 +504,7 @@ function boot(){
     }else{
       uid=null;if(unsub){unsub();unsub=null}
       closeDetail();if(els.cf.open)els.cf.close();
-      S.cards=[];S.sigs={};S.done={};S.urg={};S.loaded=false;els.list.textContent='';renderTabs();renderProgress();
+      S.cards=[];S.sigs={};S.done={};S.urg={};S.loaded=false;S.loadedOnce=false;els.list.textContent='';renderTabs();renderProgress();
       showGate('Google 계정으로 로그인하면 폰과 PC에서 같은 목록과 체크 상태를 볼 수 있습니다.');
     }
   });
